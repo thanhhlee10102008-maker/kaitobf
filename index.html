@@ -3,155 +3,266 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>SHOPKAITO Admin – Trung Tâm Quản Trị</title>
-  <link rel="stylesheet" href="../assets/christmas.css" />
+  <title>SHOPKAITO – Kho ACC &amp; Dịch Vụ Blox Fruits</title>
+  <link rel="stylesheet" href="assets/christmas.css" />
 </head>
-<body class="admin-body">
-  <div class="admin-shell">
-    <aside>
-      <a class="brand" href="#dashboard">🎄 KAITO <b>ADMIN</b></a>
-      <button class="nav-btn active" data-tab="tabDash">Tổng quan</button>
-      <button class="nav-btn" data-tab="tabStock">Kho ACC &amp; CSV</button>
-      <button class="nav-btn" data-tab="tabTopup">Duyệt nạp tiền</button>
-      <button class="nav-btn" data-tab="tabSettings">Cài đặt shop</button>
-      <a href="../index.html">← Về trang khách</a>
-    </aside>
-    <main class="container">
-      <section id="tabDash">
-        <h1 style="margin-top:0;">Bảng Điều Khiển Quản Trị</h1>
-        <div class="kpi-grid">
-          <div class="kpi"><div>Doanh thu</div><div class="price" id="kpiRev">0đ</div></div>
-          <div class="kpi"><div>Đơn hàng</div><div class="price" id="kpiOrd">0</div></div>
-          <div class="kpi"><div>ACC còn kho</div><div class="price" id="kpiAcc">0</div></div>
-          <div class="kpi"><div>Khách hàng</div><div class="price" id="kpiUsr">0</div></div>
-        </div>
-        <div class="card" style="margin-top:20px;">
-          <strong>Danh sách khách hàng</strong>
-          <div class="table-wrap"><table><thead><tr><th>ID</th><th>Username</th><th>Email</th><th>Số dư</th><th>Trạng thái</th></tr></thead><tbody id="usersBody"></tbody></table></div>
-        </div>
-      </section>
+<body>
+  <div class="lights" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+  <header>
+    <div class="nav-wrap">
+      <a class="brand" href="#top">🎄 SHOP<b>KAITO</b></a>
+      <nav>
+        <a href="#categories">Danh mục</a>
+        <a href="#featured">Kho ACC</a>
+        <a href="#services">Cày thuê</a>
+        <a href="#items">Vật phẩm</a>
+        <a href="#topup">Nạp tiền</a>
+        <a href="#orders">Đơn của tôi</a>
+        <a href="admin/index.html">Quản trị</a>
+        <button class="btn btn-ghost" id="toggleSnow" type="button">Tắt tuyết</button>
+        <button class="btn btn-gold" id="openAuth" type="button">Đăng nhập</button>
+        <button class="btn btn-ghost" id="btnLogout" type="button" style="display:none;">Đăng xuất</button>
+        <span class="badge badge-gold" id="walletBadge">Ví: 0đ</span>
+      </nav>
+    </div>
+  </header>
+  <main class="container" id="top">
+    <section class="hero">
+      <span class="badge" id="heroBadge">❄️ Mùa Giáng Sinh • Blox Fruits Official Hub</span>
+      <h1 id="heroTitle">Chào Mừng Đến <span>SHOPKAITO</span> – Săn ACC Đỉnh, Cày Thuê Nhanh</h1>
+      <p id="heroNotice">Hệ thống tài khoản Blox Fruits, dịch vụ cày thuê bảo mật và vật phẩm riêng biệt.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn btn-red" href="#featured">Khám Phá Kho ACC</a>
+        <button class="btn btn-ghost" id="openTopup" type="button">Nạp Tiền Vào Ví</button>
+      </div>
+    </section>
 
-      <section id="tabStock" style="display:none;">
-        <h2 style="margin-top:0;">Thêm ACC Lẻ</h2>
-        <div class="card" style="gap:10px;">
-          <input id="accCode" placeholder="Mã ACC (VD: BF001)" />
-          <input id="accUser" placeholder="Tài khoản game" />
-          <input id="accPass" placeholder="Mật khẩu game" />
-          <input id="accPrice" type="number" placeholder="Giá bán (VNĐ)" />
-          <input id="accExtra" placeholder="Mô tả (VD: Level 2550, Race V4)" />
-          <button class="btn btn-red" id="btnAddAcc" type="button">Thêm vào kho</button>
-        </div>
-        <h2 style="margin-top:24px;">Nhập ACC Hàng Loạt (CSV)</h2>
-        <div class="card" style="gap:10px;">
-          <textarea id="csvInput" rows="5" placeholder="acc_code,username,password,sell_price,cost_price,category_id,info_extra&#10;BF002,acc_test,pass123,50000,30000,CAT_01,Level 2550"></textarea>
-          <button class="btn btn-gold" id="btnImportCsv" type="button">Import CSV</button>
-          <div id="csvResult"></div>
-        </div>
-      </section>
+    <section id="categories"><div class="sec-head"><h2>Danh Mục Nổi Bật</h2></div><div class="grid" id="categoryGrid"></div></section>
+    <section id="featured"><div class="sec-head"><h2>Tài Khoản Blox Fruits</h2><small id="accCountText">Đang tải...</small></div><div class="grid" id="accGrid"></div></section>
+    <section id="services"><div class="sec-head"><h2>Dịch Vụ Cày Thuê</h2></div><div class="grid" id="serviceGrid"></div></section>
+    <section id="items"><div class="sec-head"><h2>Cửa Hàng Vật Phẩm</h2></div><div class="grid" id="itemGrid"></div></section>
 
-      <section id="tabTopup" style="display:none;">
-        <h2 style="margin-top:0;">Duyệt Nạp Tiền</h2>
-        <div class="card" style="gap:10px;">
-          <input id="topupIdInput" placeholder="Nhập topup_id (VD: TOP_...)" />
-          <div style="display:flex;gap:8px;">
-            <button class="btn btn-red" id="btnApproveTopup" type="button">Duyệt &amp; cộng ví</button>
-            <button class="btn btn-ghost" id="btnRejectTopup" type="button">Từ chối</button>
-          </div>
-          <div id="topupAdminMsg"></div>
-        </div>
-      </section>
+    <section id="topup" class="card" style="margin-top:30px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <strong>Nạp Tiền Vào Ví</strong>
+        <button class="btn btn-red" id="openTopup2" type="button">Tạo yêu cầu nạp</button>
+      </div>
+      <p id="bankInfo" style="margin:0;color:var(--muted);">Ngân hàng sẽ hiển thị theo cài đặt Admin.</p>
+    </section>
 
-      <section id="tabSettings" style="display:none;">
-        <h2 style="margin-top:0;">Cài Đặt Hệ Thống</h2>
-        <div class="card" style="gap:10px;">
-          <input id="setBankName" placeholder="Tên ngân hàng (VD: MBBank)" />
-          <input id="setBankAccount" placeholder="Số tài khoản" />
-          <input id="setBankHolder" placeholder="Chủ tài khoản" />
-          <input id="setNotice" placeholder="Thông báo trang chủ" />
-          <button class="btn btn-red" id="btnSaveSettings" type="button">Lưu cài đặt</button>
-        </div>
-      </section>
-    </main>
+    <section id="orders" class="card" style="margin-top:20px;">
+      <strong>Lịch Sử Đơn Hàng Của Tôi</strong>
+      <div class="table-wrap">
+        <table><thead><tr><th>Mã đơn</th><th>Tổng tiền</th><th>Trạng thái</th><th>Thời gian</th></tr></thead><tbody id="ordersBody"><tr><td colspan="4">Đăng nhập để xem đơn hàng.</td></tr></tbody></table>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal" id="authModal">
+    <div class="modal-box">
+      <h3 style="margin:0;">Đăng Nhập / Đăng Ký</h3>
+      <input id="authUser" placeholder="Tên tài khoản hoặc email" />
+      <input id="authEmail" placeholder="Email (khi đăng ký)" />
+      <input id="authPass" type="password" placeholder="Mật khẩu (tối thiểu 8 ký tự)" />
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-red" id="btnLogin" type="button">Đăng nhập</button>
+        <button class="btn btn-gold" id="btnRegister" type="button">Đăng ký</button>
+        <button class="btn btn-ghost" id="closeAuth" type="button">Đóng</button>
+      </div>
+    </div>
   </div>
+
+  <div class="modal" id="topupModal">
+    <div class="modal-box">
+      <h3 style="margin:0;">Nạp Tiền Vào Ví</h3>
+      <select id="topupMethod"><option value="BANK">Chuyển khoản ngân hàng</option><option value="CARD">Thẻ cào (chờ duyệt)</option></select>
+      <select id="topupProvider"><option value="BANK">Ngân hàng</option><option value="VIETTEL">Viettel</option><option value="VINAPHONE">Vinaphone</option><option value="MOBIFONE">Mobifone</option></select>
+      <input id="topupAmount" type="number" placeholder="Số tiền (từ 10000)" />
+      <input id="topupSerial" placeholder="Serial thẻ (nếu nạp thẻ)" />
+      <input id="topupPin" placeholder="Mã thẻ (nếu nạp thẻ)" />
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-red" id="btnSendTopup" type="button">Gửi yêu cầu</button>
+        <button class="btn btn-ghost" id="closeTopup" type="button">Đóng</button>
+      </div>
+      <pre id="topupResult" style="margin:0;white-space:pre-wrap;font-size:.85rem;"></pre>
+    </div>
+  </div>
+
+  <div class="modal" id="serviceModal">
+    <div class="modal-box">
+      <h3 style="margin:0;" id="svcModalTitle">Đặt Dịch Vụ Cày Thuê</h3>
+      <input id="svcGameUser" placeholder="Tên đăng nhập game" />
+      <input id="svcGamePass" type="password" placeholder="Mật khẩu game (được mã hóa)" />
+      <input id="svcContent" placeholder="Nội dung cần cày (VD: Max level, Race V4)" />
+      <textarea id="svcNote" placeholder="Ghi chú thêm"></textarea>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-red" id="btnSendSvc" type="button">Xác nhận đặt</button>
+        <button class="btn btn-ghost" id="closeSvc" type="button">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="receiptModal">
+    <div class="modal-box">
+      <h3 style="margin:0;">Thông Tin Tài Khoản Đã Mua</h3>
+      <pre id="receiptBox" style="margin:0;white-space:pre-wrap;background:#f8fafc;padding:12px;border-radius:10px;"></pre>
+      <button class="btn btn-red" id="closeReceipt" type="button">Đã lưu thông tin</button>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
-  <script src="../assets/auth.js"></script>
+  <script src="assets/auth.js"></script>
   <script>
-    const token = SHOPKAITO_API.getToken();
-    if (!token || SHOPKAITO_API.getRole() !== "ADMIN") {
-      alert("Chỉ Admin mới được truy cập trang này.");
-      window.location.href = "../index.html";
-    }
-    function notify(m){const t=document.getElementById("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),3000);}
+    let currentServiceId = "";
+    function notify(m){const t=document.getElementById("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),3400);}
 
-    document.querySelectorAll("aside .nav-btn").forEach(btn => {
-      btn.onclick = () => {
-        document.querySelectorAll("aside .nav-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        ["tabDash","tabStock","tabTopup","tabSettings"].forEach(id => {
-          document.getElementById(id).style.display = (id === btn.dataset.tab) ? "block" : "none";
-        });
-      };
-    });
-
-    async function loadAdminData() {
-      const me = await SHOPKAITO_API.post("me", { token });
-      if (!me.ok || me.role !== "ADMIN") { SHOPKAITO_API.clearSession(); window.location.href = "../index.html"; return; }
-      const dash = await SHOPKAITO_API.post("admin_dashboard", { token });
-      if (dash.ok && dash.stats) {
-        document.getElementById("kpiRev").textContent = SHOPKAITO_API.formatMoney(dash.stats.total_revenue);
-        document.getElementById("kpiOrd").textContent = dash.stats.total_orders;
-        document.getElementById("kpiAcc").textContent = dash.stats.acc_available;
-        document.getElementById("kpiUsr").textContent = dash.stats.total_users;
-      }
-      const list = await SHOPKAITO_API.post("admin_list_users", { token });
-      if (list.ok) {
-        document.getElementById("usersBody").innerHTML = (list.users || []).map(u =>
-          `<tr><td>${u.user_id}</td><td>${u.username}</td><td>${u.email}</td><td>${SHOPKAITO_API.formatMoney(u.balance)}</td><td>${u.status}</td></tr>`
-        ).join("");
-      }
-    }
-
-    document.getElementById("btnAddAcc").onclick = async () => {
-      const res = await SHOPKAITO_API.post("admin_add_stock", {
-        token,
-        acc_code: document.getElementById("accCode").value.trim(),
-        login_user: document.getElementById("accUser").value.trim(),
-        login_pass: document.getElementById("accPass").value.trim(),
-        sell_price: Number(document.getElementById("accPrice").value || 0),
-        info_extra: document.getElementById("accExtra").value.trim()
-      });
-      notify(res.ok ? "Đã thêm ACC: " + res.stock_id : "Lỗi: " + res.error);
-      loadAdminData();
-    };
-
-    document.getElementById("btnImportCsv").onclick = async () => {
-      const res = await SHOPKAITO_API.post("admin_import_csv", { token, csv: document.getElementById("csvInput").value });
-      document.getElementById("csvResult").textContent = res.ok ? `Đã nhập ${res.added} ACC.` : "Lỗi: " + res.error;
-      loadAdminData();
-    };
-
-    async function reviewTopup(approve) {
-      const res = await SHOPKAITO_API.post("admin_approve_topup", { token, topup_id: document.getElementById("topupIdInput").value.trim(), approve });
-      document.getElementById("topupAdminMsg").textContent = res.ok ? "Trạng thái: " + res.status : "Lỗi: " + res.error;
-      loadAdminData();
-    }
-    document.getElementById("btnApproveTopup").onclick = () => reviewTopup(true);
-    document.getElementById("btnRejectTopup").onclick = () => reviewTopup(false);
-
-    document.getElementById("btnSaveSettings").onclick = async () => {
-      const res = await SHOPKAITO_API.post("admin_update_settings", {
-        token,
-        settings: {
-          bank_name: document.getElementById("setBankName").value.trim(),
-          bank_account: document.getElementById("setBankAccount").value.trim(),
-          bank_holder: document.getElementById("setBankHolder").value.trim(),
-          hero_notice: document.getElementById("setNotice").value.trim()
+    async function loadCatalog() {
+      try {
+        const res = await SHOPKAITO_API.get("catalog");
+        if (!res.ok) return;
+        const s = res.settings || {};
+        if (s.hero_notice) document.getElementById("heroNotice").textContent = s.hero_notice;
+        if (s.bank_name || s.bank_account) {
+          document.getElementById("bankInfo").textContent = `Ngân hàng: ${s.bank_name || ""} | STK: ${s.bank_account || ""} | Chủ TK: ${s.bank_holder || ""}`;
         }
+        document.getElementById("categoryGrid").innerHTML = (res.categories || []).map(c =>
+          `<div class="card"><strong>${c.name}</strong><span class="badge">${c.type}</span></div>`
+        ).join("");
+
+        const accs = res.accounts || [];
+        document.getElementById("accCountText").textContent = `Còn ${accs.length} ACC`;
+        document.getElementById("accGrid").innerHTML = accs.length ? accs.map(a => `
+          <div class="card">
+            <span class="badge">Còn hàng</span>
+            <strong>${a.acc_code}</strong>
+            <div style="color:var(--muted);font-size:.9rem;">${a.info_extra || "Tài khoản Blox Fruits"}</div>
+            <div class="price">${SHOPKAITO_API.formatMoney(a.sell_price)}</div>
+            <button class="btn btn-red" onclick="buyAcc('${a.stock_id}')">Mua ngay</button>
+          </div>
+        `).join("") : `<div class="card"><strong>Hết ACC trong kho</strong><p style="margin:0;color:var(--muted);">Vui lòng quay lại sau hoặc liên hệ Admin.</p></div>`;
+
+        document.getElementById("serviceGrid").innerHTML = (res.services || []).map(sv => `
+          <div class="card">
+            <strong>${sv.name}</strong>
+            <div style="color:var(--muted);font-size:.9rem;">Dự kiến: ${sv.eta || "Liên hệ"}</div>
+            <div class="price">${SHOPKAITO_API.formatMoney(sv.price)}</div>
+            <button class="btn btn-red" onclick="openServiceModal('${sv.service_id}','${sv.name.replace(/'/g,"")}')">Đặt dịch vụ</button>
+          </div>
+        `).join("");
+
+        const items = res.items || [];
+        document.getElementById("itemGrid").innerHTML = items.length ? items.map(it => `
+          <div class="card">
+            <strong>${it.name}</strong>
+            <div style="color:var(--muted);font-size:.9rem;">Còn lại: ${it.stock_qty}</div>
+            <div class="price">${SHOPKAITO_API.formatMoney(it.sale_price > 0 ? it.sale_price : it.price)}</div>
+            <span class="badge badge-gold">Quầy vật phẩm</span>
+          </div>
+        `).join("") : `<div class="card"><strong>Chưa có vật phẩm mở bán</strong></div>`;
+      } catch (e) { notify("Không tải được danh mục: " + e.message); }
+    }
+
+    async function refreshUser() {
+      const token = SHOPKAITO_API.getToken();
+      if (!token) return;
+      const me = await SHOPKAITO_API.post("me", { token });
+      if (me.ok && me.role === "USER" && me.user) {
+        document.getElementById("walletBadge").textContent = "Ví: " + SHOPKAITO_API.formatMoney(me.user.balance);
+        document.getElementById("openAuth").textContent = me.user.username;
+        document.getElementById("btnLogout").style.display = "inline-flex";
+        const ord = await SHOPKAITO_API.post("my_orders", { token });
+        if (ord.ok) {
+          document.getElementById("ordersBody").innerHTML = (ord.orders || []).length ? ord.orders.map(o =>
+            `<tr><td>${o.order_id}</td><td>${SHOPKAITO_API.formatMoney(o.total_amount)}</td><td>${o.status}</td><td>${o.created_at}</td></tr>`
+          ).join("") : `<tr><td colspan="4">Chưa có đơn hàng.</td></tr>`;
+        }
+      }
+    }
+
+    async function buyAcc(stockId) {
+      const token = SHOPKAITO_API.getToken();
+      if (!token) return notify("Vui lòng đăng nhập trước khi mua ACC.");
+      const res = await SHOPKAITO_API.post("buy_acc", { token, stock_id: stockId });
+      if (!res.ok) return notify("Mua thất bại: " + res.error);
+      document.getElementById("receiptBox").textContent =
+        `Mã đơn: ${res.order_id}\nMã ACC: ${res.acc_code}\nTài khoản: ${res.login_user}\nMật khẩu: ${res.login_pass}\nSố dư còn lại: ${SHOPKAITO_API.formatMoney(res.balance_after)}`;
+      document.getElementById("receiptModal").classList.add("open");
+      await loadCatalog();
+      await refreshUser();
+    }
+
+    function openServiceModal(id, name) {
+      if (!SHOPKAITO_API.getToken()) return notify("Vui lòng đăng nhập để đặt cày thuê.");
+      currentServiceId = id;
+      document.getElementById("svcModalTitle").textContent = "Đặt dịch vụ: " + name;
+      document.getElementById("serviceModal").classList.add("open");
+    }
+
+    document.getElementById("btnSendSvc").onclick = async () => {
+      const res = await SHOPKAITO_API.post("create_service_order", {
+        token: SHOPKAITO_API.getToken(),
+        service_id: currentServiceId,
+        game_user: document.getElementById("svcGameUser").value.trim(),
+        game_pass: document.getElementById("svcGamePass").value,
+        content: document.getElementById("svcContent").value.trim(),
+        note: document.getElementById("svcNote").value.trim()
       });
-      notify(res.ok ? "Đã lưu cài đặt." : "Lỗi: " + res.error);
+      if (!res.ok) return notify("Đặt dịch vụ lỗi: " + res.error);
+      document.getElementById("serviceModal").classList.remove("open");
+      notify("Đã tạo đơn cày thuê: " + res.service_order_id);
+      await refreshUser();
     };
 
-    loadAdminData();
+    document.getElementById("btnSendTopup").onclick = async () => {
+      if (!SHOPKAITO_API.getToken()) return notify("Vui lòng đăng nhập trước.");
+      const res = await SHOPKAITO_API.post("request_topup", {
+        token: SHOPKAITO_API.getToken(),
+        method: document.getElementById("topupMethod").value,
+        provider: document.getElementById("topupProvider").value,
+        amount: Number(document.getElementById("topupAmount").value || 0),
+        serial: document.getElementById("topupSerial").value.trim(),
+        pin: document.getElementById("topupPin").value.trim()
+      });
+      if (!res.ok) return notify("Lỗi nạp tiền: " + res.error);
+      document.getElementById("topupResult").textContent = `Mã nạp: ${res.transfer_code}\nTrạng thái: ${res.status} (Chờ Admin duyệt)`;
+    };
+
+    const authModal = document.getElementById("authModal");
+    document.getElementById("openAuth").onclick = () => authModal.classList.add("open");
+    document.getElementById("closeAuth").onclick = () => authModal.classList.remove("open");
+    document.getElementById("openTopup").onclick = () => document.getElementById("topupModal").classList.add("open");
+    document.getElementById("openTopup2").onclick = () => document.getElementById("topupModal").classList.add("open");
+    document.getElementById("closeTopup").onclick = () => document.getElementById("topupModal").classList.remove("open");
+    document.getElementById("closeSvc").onclick = () => document.getElementById("serviceModal").classList.remove("open");
+    document.getElementById("closeReceipt").onclick = () => document.getElementById("receiptModal").classList.remove("open");
+    document.getElementById("btnLogout").onclick = () => { SHOPKAITO_API.clearSession(); location.reload(); };
+    document.getElementById("toggleSnow").onclick = (e) => { document.body.classList.toggle("snow-off"); e.target.textContent = document.body.classList.contains("snow-off") ? "Bật tuyết" : "Tắt tuyết"; };
+
+    document.getElementById("btnLogin").onclick = async () => {
+      const res = await SHOPKAITO_API.post("login", {
+        identifier: document.getElementById("authUser").value.trim(),
+        password: document.getElementById("authPass").value
+      });
+      if (!res.ok) return notify("Đăng nhập lỗi: " + res.error);
+      SHOPKAITO_API.saveSession(res);
+      authModal.classList.remove("open");
+      if (res.role === "ADMIN") window.location.href = "admin/index.html";
+      else { notify("Đăng nhập thành công!"); await refreshUser(); }
+    };
+
+    document.getElementById("btnRegister").onclick = async () => {
+      const res = await SHOPKAITO_API.post("register", {
+        username: document.getElementById("authUser").value.trim(),
+        email: document.getElementById("authEmail").value.trim(),
+        password: document.getElementById("authPass").value
+      });
+      if (!res.ok) return notify("Đăng ký lỗi: " + res.error);
+      notify("Đăng ký thành công! Hãy bấm Đăng nhập.");
+    };
+
+    for (let i=0;i<16;i++){const f=document.createElement("div");f.className="snowflake";f.textContent="❄";f.style.left=Math.random()*100+"vw";f.style.animationDuration=(8+Math.random()*8)+"s";f.style.animationDelay=(Math.random()*5)+"s";f.style.fontSize=(11+Math.random()*12)+"px";document.body.appendChild(f);}
+    loadCatalog();
+    refreshUser();
   </script>
 </body>
 </html>
