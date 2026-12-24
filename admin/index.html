@@ -10,27 +10,148 @@
   <div class="admin-shell">
     <aside>
       <a class="brand" href="#dashboard">🎄 KAITO <b>ADMIN</b></a>
-      <a class="active" href="#dashboard">Tổng quan</a>
-      <a href="#stock">Kho ACC</a>
-      <a href="#orders">Đơn hàng</a>
-      <a href="#services">Cày thuê</a>
-      <a href="#topups">Nạp tiền</a>
-      <a href="#settings">Cài đặt</a>
+      <button class="nav-btn active" data-tab="tabDash">Tổng quan</button>
+      <button class="nav-btn" data-tab="tabStock">Kho ACC &amp; CSV</button>
+      <button class="nav-btn" data-tab="tabTopup">Duyệt nạp tiền</button>
+      <button class="nav-btn" data-tab="tabSettings">Cài đặt shop</button>
       <a href="../index.html">← Về trang khách</a>
     </aside>
-    <main class="container" id="dashboard">
-      <h1 style="margin-top:0;">Bảng Điều Khiển Quản Trị</h1>
-      <div class="kpi-grid">
-        <div class="kpi"><div>Doanh thu hôm nay</div><div class="price">0đ</div></div>
-        <div class="kpi"><div>Đơn chờ xử lý</div><div class="price">0</div></div>
-        <div class="kpi"><div>ACC còn trong kho</div><div class="price">0</div></div>
-        <div class="kpi"><div>Tổng tiền nạp</div><div class="price">0đ</div></div>
-      </div>
-      <div class="card" style="margin-top:20px;">
-        <strong>Trạng thái hệ thống</strong>
-        <p style="margin:0;color:#cbd5e1;">Giao diện nền trắng cho khách và khu Admin riêng đã tách biệt. Bước tiếp theo sẽ tạo Google Sheets + Apps Script API.</p>
-      </div>
+    <main class="container">
+      <section id="tabDash">
+        <h1 style="margin-top:0;">Bảng Điều Khiển Quản Trị</h1>
+        <div class="kpi-grid">
+          <div class="kpi"><div>Doanh thu</div><div class="price" id="kpiRev">0đ</div></div>
+          <div class="kpi"><div>Đơn hàng</div><div class="price" id="kpiOrd">0</div></div>
+          <div class="kpi"><div>ACC còn kho</div><div class="price" id="kpiAcc">0</div></div>
+          <div class="kpi"><div>Khách hàng</div><div class="price" id="kpiUsr">0</div></div>
+        </div>
+        <div class="card" style="margin-top:20px;">
+          <strong>Danh sách khách hàng</strong>
+          <div class="table-wrap"><table><thead><tr><th>ID</th><th>Username</th><th>Email</th><th>Số dư</th><th>Trạng thái</th></tr></thead><tbody id="usersBody"></tbody></table></div>
+        </div>
+      </section>
+
+      <section id="tabStock" style="display:none;">
+        <h2 style="margin-top:0;">Thêm ACC Lẻ</h2>
+        <div class="card" style="gap:10px;">
+          <input id="accCode" placeholder="Mã ACC (VD: BF001)" />
+          <input id="accUser" placeholder="Tài khoản game" />
+          <input id="accPass" placeholder="Mật khẩu game" />
+          <input id="accPrice" type="number" placeholder="Giá bán (VNĐ)" />
+          <input id="accExtra" placeholder="Mô tả (VD: Level 2550, Race V4)" />
+          <button class="btn btn-red" id="btnAddAcc" type="button">Thêm vào kho</button>
+        </div>
+        <h2 style="margin-top:24px;">Nhập ACC Hàng Loạt (CSV)</h2>
+        <div class="card" style="gap:10px;">
+          <textarea id="csvInput" rows="5" placeholder="acc_code,username,password,sell_price,cost_price,category_id,info_extra&#10;BF002,acc_test,pass123,50000,30000,CAT_01,Level 2550"></textarea>
+          <button class="btn btn-gold" id="btnImportCsv" type="button">Import CSV</button>
+          <div id="csvResult"></div>
+        </div>
+      </section>
+
+      <section id="tabTopup" style="display:none;">
+        <h2 style="margin-top:0;">Duyệt Nạp Tiền</h2>
+        <div class="card" style="gap:10px;">
+          <input id="topupIdInput" placeholder="Nhập topup_id (VD: TOP_...)" />
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-red" id="btnApproveTopup" type="button">Duyệt &amp; cộng ví</button>
+            <button class="btn btn-ghost" id="btnRejectTopup" type="button">Từ chối</button>
+          </div>
+          <div id="topupAdminMsg"></div>
+        </div>
+      </section>
+
+      <section id="tabSettings" style="display:none;">
+        <h2 style="margin-top:0;">Cài Đặt Hệ Thống</h2>
+        <div class="card" style="gap:10px;">
+          <input id="setBankName" placeholder="Tên ngân hàng (VD: MBBank)" />
+          <input id="setBankAccount" placeholder="Số tài khoản" />
+          <input id="setBankHolder" placeholder="Chủ tài khoản" />
+          <input id="setNotice" placeholder="Thông báo trang chủ" />
+          <button class="btn btn-red" id="btnSaveSettings" type="button">Lưu cài đặt</button>
+        </div>
+      </section>
     </main>
   </div>
+  <div class="toast" id="toast"></div>
+  <script src="../assets/auth.js"></script>
+  <script>
+    const token = SHOPKAITO_API.getToken();
+    if (!token || SHOPKAITO_API.getRole() !== "ADMIN") {
+      alert("Chỉ Admin mới được truy cập trang này.");
+      window.location.href = "../index.html";
+    }
+    function notify(m){const t=document.getElementById("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),3000);}
+
+    document.querySelectorAll("aside .nav-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll("aside .nav-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        ["tabDash","tabStock","tabTopup","tabSettings"].forEach(id => {
+          document.getElementById(id).style.display = (id === btn.dataset.tab) ? "block" : "none";
+        });
+      };
+    });
+
+    async function loadAdminData() {
+      const me = await SHOPKAITO_API.post("me", { token });
+      if (!me.ok || me.role !== "ADMIN") { SHOPKAITO_API.clearSession(); window.location.href = "../index.html"; return; }
+      const dash = await SHOPKAITO_API.post("admin_dashboard", { token });
+      if (dash.ok && dash.stats) {
+        document.getElementById("kpiRev").textContent = SHOPKAITO_API.formatMoney(dash.stats.total_revenue);
+        document.getElementById("kpiOrd").textContent = dash.stats.total_orders;
+        document.getElementById("kpiAcc").textContent = dash.stats.acc_available;
+        document.getElementById("kpiUsr").textContent = dash.stats.total_users;
+      }
+      const list = await SHOPKAITO_API.post("admin_list_users", { token });
+      if (list.ok) {
+        document.getElementById("usersBody").innerHTML = (list.users || []).map(u =>
+          `<tr><td>${u.user_id}</td><td>${u.username}</td><td>${u.email}</td><td>${SHOPKAITO_API.formatMoney(u.balance)}</td><td>${u.status}</td></tr>`
+        ).join("");
+      }
+    }
+
+    document.getElementById("btnAddAcc").onclick = async () => {
+      const res = await SHOPKAITO_API.post("admin_add_stock", {
+        token,
+        acc_code: document.getElementById("accCode").value.trim(),
+        login_user: document.getElementById("accUser").value.trim(),
+        login_pass: document.getElementById("accPass").value.trim(),
+        sell_price: Number(document.getElementById("accPrice").value || 0),
+        info_extra: document.getElementById("accExtra").value.trim()
+      });
+      notify(res.ok ? "Đã thêm ACC: " + res.stock_id : "Lỗi: " + res.error);
+      loadAdminData();
+    };
+
+    document.getElementById("btnImportCsv").onclick = async () => {
+      const res = await SHOPKAITO_API.post("admin_import_csv", { token, csv: document.getElementById("csvInput").value });
+      document.getElementById("csvResult").textContent = res.ok ? `Đã nhập ${res.added} ACC.` : "Lỗi: " + res.error;
+      loadAdminData();
+    };
+
+    async function reviewTopup(approve) {
+      const res = await SHOPKAITO_API.post("admin_approve_topup", { token, topup_id: document.getElementById("topupIdInput").value.trim(), approve });
+      document.getElementById("topupAdminMsg").textContent = res.ok ? "Trạng thái: " + res.status : "Lỗi: " + res.error;
+      loadAdminData();
+    }
+    document.getElementById("btnApproveTopup").onclick = () => reviewTopup(true);
+    document.getElementById("btnRejectTopup").onclick = () => reviewTopup(false);
+
+    document.getElementById("btnSaveSettings").onclick = async () => {
+      const res = await SHOPKAITO_API.post("admin_update_settings", {
+        token,
+        settings: {
+          bank_name: document.getElementById("setBankName").value.trim(),
+          bank_account: document.getElementById("setBankAccount").value.trim(),
+          bank_holder: document.getElementById("setBankHolder").value.trim(),
+          hero_notice: document.getElementById("setNotice").value.trim()
+        }
+      });
+      notify(res.ok ? "Đã lưu cài đặt." : "Lỗi: " + res.error);
+    };
+
+    loadAdminData();
+  </script>
 </body>
 </html>
