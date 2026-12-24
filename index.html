@@ -18,7 +18,6 @@
         <a href="#items">Vật phẩm</a>
         <a href="#topup">Nạp tiền</a>
         <a href="#orders">Đơn của tôi</a>
-        <a href="admin/index.html">Quản trị</a>
         <button class="btn btn-ghost" id="toggleSnow" type="button">Tắt tuyết</button>
         <button class="btn btn-gold" id="openAuth" type="button">Đăng nhập</button>
         <button class="btn btn-ghost" id="btnLogout" type="button" style="display:none;">Đăng xuất</button>
@@ -26,6 +25,7 @@
       </nav>
     </div>
   </header>
+
   <main class="container" id="top">
     <section class="hero">
       <span class="badge" id="heroBadge">❄️ Mùa Giáng Sinh • Blox Fruits Official Hub</span>
@@ -33,7 +33,7 @@
       <p id="heroNotice">Hệ thống tài khoản Blox Fruits, dịch vụ cày thuê bảo mật và vật phẩm riêng biệt.</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
         <a class="btn btn-red" href="#featured">Khám Phá Kho ACC</a>
-        <button class="btn btn-ghost" id="openTopup" type="button">Nạp Tiền Vào Ví</button>
+        <a class="btn btn-ghost" href="#topup">Nạp Tiền Vào Ví</a>
       </div>
     </section>
 
@@ -42,12 +42,20 @@
     <section id="services"><div class="sec-head"><h2>Dịch Vụ Cày Thuê</h2></div><div class="grid" id="serviceGrid"></div></section>
     <section id="items"><div class="sec-head"><h2>Cửa Hàng Vật Phẩm</h2></div><div class="grid" id="itemGrid"></div></section>
 
-    <section id="topup" class="card" style="margin-top:30px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-        <strong>Nạp Tiền Vào Ví</strong>
-        <button class="btn btn-red" id="openTopup2" type="button">Tạo yêu cầu nạp</button>
+    <section id="topup" style="margin-top:30px;">
+      <div class="sec-head"><h2>Nạp Tiền Vào Ví</h2><small>Chọn Ngân hàng hoặc Thẻ cào</small></div>
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr));">
+        <div class="card">
+          <strong>1. Chuyển khoản ngân hàng</strong>
+          <p id="bankInfo" style="margin:0;color:var(--muted);">Ngân hàng sẽ hiển thị theo cài đặt hệ thống.</p>
+          <button class="btn btn-red" id="openBankTopup" type="button">Tạo mã nạp ngân hàng</button>
+        </div>
+        <div class="card">
+          <strong>2. Nạp thẻ cào (Viettel / Vinaphone / Mobifone)</strong>
+          <p style="margin:0;color:var(--muted);">Nhập nhà mạng, mệnh giá, serial và mã thẻ. Trạng thái chờ duyệt nếu chưa gắn API thẻ tự động.</p>
+          <button class="btn btn-gold" id="openCardTopup" type="button">Nạp thẻ cào</button>
+        </div>
       </div>
-      <p id="bankInfo" style="margin:0;color:var(--muted);">Ngân hàng sẽ hiển thị theo cài đặt Admin.</p>
     </section>
 
     <section id="orders" class="card" style="margin-top:20px;">
@@ -74,8 +82,8 @@
 
   <div class="modal" id="topupModal">
     <div class="modal-box">
-      <h3 style="margin:0;">Nạp Tiền Vào Ví</h3>
-      <select id="topupMethod"><option value="BANK">Chuyển khoản ngân hàng</option><option value="CARD">Thẻ cào (chờ duyệt)</option></select>
+      <h3 style="margin:0;" id="topupModalTitle">Nạp Tiền Vào Ví</h3>
+      <select id="topupMethod"><option value="BANK">Chuyển khoản ngân hàng</option><option value="CARD">Thẻ cào</option></select>
       <select id="topupProvider"><option value="BANK">Ngân hàng</option><option value="VIETTEL">Viettel</option><option value="VINAPHONE">Vinaphone</option><option value="MOBIFONE">Mobifone</option></select>
       <input id="topupAmount" type="number" placeholder="Số tiền (từ 10000)" />
       <input id="topupSerial" placeholder="Serial thẻ (nếu nạp thẻ)" />
@@ -119,7 +127,7 @@
     async function loadCatalog() {
       try {
         const res = await SHOPKAITO_API.get("catalog");
-        if (!res.ok) return;
+        if (!res.ok) { document.getElementById("accCountText").textContent = "Chưa khởi tạo Sheet"; return; }
         const s = res.settings || {};
         if (s.hero_notice) document.getElementById("heroNotice").textContent = s.hero_notice;
         if (s.bank_name || s.bank_account) {
@@ -139,7 +147,7 @@
             <div class="price">${SHOPKAITO_API.formatMoney(a.sell_price)}</div>
             <button class="btn btn-red" onclick="buyAcc('${a.stock_id}')">Mua ngay</button>
           </div>
-        `).join("") : `<div class="card"><strong>Hết ACC trong kho</strong><p style="margin:0;color:var(--muted);">Vui lòng quay lại sau hoặc liên hệ Admin.</p></div>`;
+        `).join("") : `<div class="card"><strong>Hết ACC trong kho</strong><p style="margin:0;color:var(--muted);">Vui lòng quay lại sau.</p></div>`;
 
         document.getElementById("serviceGrid").innerHTML = (res.services || []).map(sv => `
           <div class="card">
@@ -159,7 +167,10 @@
             <span class="badge badge-gold">Quầy vật phẩm</span>
           </div>
         `).join("") : `<div class="card"><strong>Chưa có vật phẩm mở bán</strong></div>`;
-      } catch (e) { notify("Không tải được danh mục: " + e.message); }
+      } catch (e) {
+        document.getElementById("accCountText").textContent = "Lỗi kết nối API";
+        notify("Không tải được danh mục: " + e.message);
+      }
     }
 
     async function refreshUser() {
@@ -198,6 +209,19 @@
       document.getElementById("serviceModal").classList.add("open");
     }
 
+    function openTopup(mode) {
+      if (!SHOPKAITO_API.getToken()) return notify("Vui lòng đăng nhập trước khi nạp tiền.");
+      const m = document.getElementById("topupMethod");
+      const p = document.getElementById("topupProvider");
+      if (mode === "CARD") { m.value = "CARD"; p.value = "VIETTEL"; document.getElementById("topupModalTitle").textContent = "Nạp Thẻ Cào"; }
+      else { m.value = "BANK"; p.value = "BANK"; document.getElementById("topupModalTitle").textContent = "Nạp Ngân Hàng"; }
+      document.getElementById("topupResult").textContent = "";
+      document.getElementById("topupModal").classList.add("open");
+    }
+
+    document.getElementById("openBankTopup").onclick = () => openTopup("BANK");
+    document.getElementById("openCardTopup").onclick = () => openTopup("CARD");
+
     document.getElementById("btnSendSvc").onclick = async () => {
       const res = await SHOPKAITO_API.post("create_service_order", {
         token: SHOPKAITO_API.getToken(),
@@ -214,7 +238,6 @@
     };
 
     document.getElementById("btnSendTopup").onclick = async () => {
-      if (!SHOPKAITO_API.getToken()) return notify("Vui lòng đăng nhập trước.");
       const res = await SHOPKAITO_API.post("request_topup", {
         token: SHOPKAITO_API.getToken(),
         method: document.getElementById("topupMethod").value,
@@ -224,14 +247,12 @@
         pin: document.getElementById("topupPin").value.trim()
       });
       if (!res.ok) return notify("Lỗi nạp tiền: " + res.error);
-      document.getElementById("topupResult").textContent = `Mã nạp: ${res.transfer_code}\nTrạng thái: ${res.status} (Chờ Admin duyệt)`;
+      document.getElementById("topupResult").textContent = `Mã nạp: ${res.transfer_code}\nTrạng thái: ${res.status} (Chờ duyệt)`;
     };
 
     const authModal = document.getElementById("authModal");
     document.getElementById("openAuth").onclick = () => authModal.classList.add("open");
     document.getElementById("closeAuth").onclick = () => authModal.classList.remove("open");
-    document.getElementById("openTopup").onclick = () => document.getElementById("topupModal").classList.add("open");
-    document.getElementById("openTopup2").onclick = () => document.getElementById("topupModal").classList.add("open");
     document.getElementById("closeTopup").onclick = () => document.getElementById("topupModal").classList.remove("open");
     document.getElementById("closeSvc").onclick = () => document.getElementById("serviceModal").classList.remove("open");
     document.getElementById("closeReceipt").onclick = () => document.getElementById("receiptModal").classList.remove("open");
